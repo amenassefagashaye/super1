@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>አሰፋ ዲጂታል ቢንጎ - አስተዳዳሪ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Admin-specific styles */
+        .admin-status {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1000;
+            border: 2px solid #ffd700;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #dc3545;
+            z-index: 1000;
+            border: 2px solid white;
+        }
+        
+        .connection-status.connected {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        .players-online {
+            position: fixed;
+            top: 55px;
+            right: 15px;
+            background: rgba(13, 71, 161, 0.9);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            z-index: 1000;
+            border: 1px solid #ffd700;
+        }
+        
+        .game-control-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid #28a745;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .admin-controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .admin-btn {
+            padding: 12px 8px;
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .admin-btn:hover {
+            background: rgba(255, 215, 0, 0.3);
+        }
+        
+        .admin-btn.primary {
+            background: #28a745;
+            border-color: #28a745;
+        }
+        
+        .admin-btn.danger {
+            background: #dc3545;
+            border-color: #dc3545;
+        }
+        
+        .admin-btn.warning {
+            background: #ffc107;
+            border-color: #ffc107;
+            color: #000;
+        }
+        
+        .player-management {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #28a745;
+            border-radius: 8px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Triple Border Container -->
+    <div class="border-container">
+        <div class="main-container">
+            <div class="page-border green"></div>
+            <div class="page-border yellow"></div>
+            <div class="page-border red"></div>
+            
+            <!-- Connection Status -->
+            <div class="connection-status" id="connectionStatus"></div>
+            <div class="admin-status" id="adminStatus">አስተዳዳሪ</div>
+            <div class="players-online" id="playersOnline">👥 0</div>
+
+            <!-- Admin Dashboard -->
+            <div class="page-container active" id="page0">
+                <div class="page-content">
+                    <div class="page-header amharic-text">አስተዳዳሪ ፓነል</div>
+                    
+                    <div class="game-control-panel">
+                        <div class="admin-stats">
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalPlayers">0</div>
+                                <div class="stat-label amharic-text">ተጫዋቾች</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalRevenue">0</div>
+                                <div class="stat-label amharic-text">ክፍያ (ብር)</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="gameStatus">የተዘጋ</div>
+                                <div class="stat-label amharic-text">የጨዋታ ሁኔታ</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="calledNumbers">0</div>
+                                <div class="stat-label amharic-text">የተጠሩ ቁጥሮች</div>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-controls-grid">
+                            <button class="admin-btn primary" onclick="startGame()">ጨዋታ ጀምር</button>
+                            <button class="admin-btn warning" onclick="pauseGame()">ጨዋታ አቆም</button>
+                            <button class="admin-btn" onclick="callNumber()">ቁጥር ጥራ</button>
+                            <button class="admin-btn" onclick="autoCallToggle()">ራስ-ሰር ጥሪ</button>
+                            <button class="admin-btn danger" onclick="resetGame()">ጨዋታ ዳግም ጀምር</button>
+                            <button class="admin-btn" onclick="generateReport()">ሪፖርት አውጣ</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Current Number Display -->
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <div style="font-size: 14px; color: #ffd700; margin-bottom: 5px;" class="amharic-text">የአሁን ቁጥር</div>
+                        <div style="font-size: 48px; font-weight: bold; color: #28a745; background: rgba(0,0,0,0.3); 
+                             padding: 20px; border-radius: 10px; border: 3px solid #ffd700;" id="currentNumberDisplay">
+                            75
+                        </div>
+                    </div>
+                    
+                    <!-- Called Numbers -->
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-size: 14px; color: #ffd700; margin-bottom: 5px;" class="amharic-text">የተጠሩ ቁጥሮች</div>
+                        <div class="called-numbers-bar" id="calledNumbersBar" style="height: 60px;">
+                            <!-- Called numbers will appear here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Player Management -->
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-size: 14px; color: #ffd700; margin-bottom: 5px;" class="amharic-text">ተጫዋች አስተዳደር</div>
+                        <div class="player-management" id="playerManagement">
+                            <!-- Players will be listed here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Winner Claims -->
+                    <div>
+                        <div style="font-size: 14px; color: #ffd700; margin-bottom: 5px;" class="amharic-text">የማሸነፍ ጥያቄዎች</div>
+                        <div id="winnerClaims" style="background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px; min-height: 100px;">
+                            <!-- Winner claims will appear here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fixed-controls">
+                    <button class="control-btn btn-info" onclick="showFinancialReport()">ፋይናንስ</button>
+                    <button class="control-btn btn-danger" onclick="logout()">ውጣ</button>
+                </div>
+            </div>
+
+            <!-- Financial Report Page -->
+            <div class="page-container" id="page1">
+                <div class="page-content">
+                    <div class="page-header amharic-text">የፋይናንስ ሪፖርት</div>
+                    
+                    <div class="finance-container">
+                        <div class="finance-form">
+                            <div class="form-group">
+                                <label class="amharic-text">ጠቅላላ ገቢ</label>
+                                <input type="text" id="totalRevenueReport" class="form-control" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="amharic-text">ጠቅላላ ሽልማት</label>
+                                <input type="text" id="totalPayouts" class="form-control" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="amharic-text">የተጠራቀመ</label>
+                                <input type="text" id="netProfit" class="form-control" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="amharic-text">የአገልግሎት ክፍያ (3%)</label>
+                                <input type="text" id="serviceFee" class="form-control" readonly>
+                            </div>
+                            
+                            <div style="margin-top: 20px;">
+                                <button class="control-btn btn-info" onclick="exportReport()" style="width: 100%; margin-bottom: 10px;">ሪፖርት አውጣ</button>
+                                <button class="control-btn btn-success" onclick="processPayouts()" style="width: 100%;">ሽልማቶችን አስተናግድ</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fixed-controls">
+                    <button class="control-btn btn-secondary" onclick="showPage(0)">ተመለስ</button>
+                    <button class="control-btn btn-info" onclick="refreshReport()">አድስ</button>
+                </div>
+            </div>
+
+            <!-- Notification -->
+            <div class="notification" id="notification">
+                <div id="notificationText" class="amharic-text"></div>
+                <div class="fixed-controls" style="position: relative; margin-top: 15px;">
+                    <button class="control-btn btn-success" onclick="hideNotification()">እሺ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WebRTC Connection Script -->
+    <script src="admin.js"></script>
+</body>
+</html>
